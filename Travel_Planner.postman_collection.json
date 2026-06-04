@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "Travel Planner API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "project_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "place_id",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create Project (no places)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/projects",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chicago Art Tour\",\n  \"description\": \"A weekend of great paintings\",\n  \"start_date\": \"2025-07-01\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Project (with places)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/projects",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Top Artworks\",\n  \"place_ids\": [27992, 28560]\n}"
+            }
+          }
+        },
+        {
+          "name": "List Projects",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/projects?limit=20&offset=0",
+              "query": [
+                { "key": "limit", "value": "20" },
+                { "key": "offset", "value": "0" }
+              ],
+              "host": ["{{base_url}}"],
+              "path": ["projects"]
+            }
+          }
+        },
+        {
+          "name": "Get Project",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/projects/{{project_id}}"
+          }
+        },
+        {
+          "name": "Update Project",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/projects/{{project_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\",\n  \"description\": \"Updated description\",\n  \"start_date\": \"2025-08-15\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/projects/{{project_id}}"
+          }
+        },
+        {
+          "name": "Delete Project (with visited place — 400)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base_url}}/projects/{{project_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Places",
+      "item": [
+        {
+          "name": "Add Place to Project",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/projects/{{project_id}}/places",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_id\": 111628\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Place — invalid external_id (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/projects/{{project_id}}/places",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_id\": 999999999\n}"
+            }
+          }
+        },
+        {
+          "name": "Add Place — duplicate (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/projects/{{project_id}}/places",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_id\": 111628\n}"
+            }
+          }
+        },
+        {
+          "name": "List Places",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/projects/{{project_id}}/places"
+          }
+        },
+        {
+          "name": "Get Place",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/projects/{{project_id}}/places/{{place_id}}"
+          }
+        },
+        {
+          "name": "Update Place — add notes",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/projects/{{project_id}}/places/{{place_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Visit early morning to avoid crowds\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Place — mark visited",
+          "request": {
+            "method": "PUT",
+            "url": "{{base_url}}/projects/{{project_id}}/places/{{place_id}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"is_visited\": true\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
