@@ -10,7 +10,7 @@ from app.schemas import (
     ProjectResponse,
     ProjectUpdate,
 )
-from app.services.artic_api import fetch_artwork_title
+from app.services.artic_api import ArticUnavailableError, fetch_artwork_title
 
 router = APIRouter()
 
@@ -41,7 +41,13 @@ async def create_project(body: ProjectCreate, db: Session = Depends(get_db)):
     # Validate all external IDs against the Art Institute API
     resolved: list[tuple[int, str]] = []
     for external_id in place_ids:
-        title = await fetch_artwork_title(external_id)
+        try:
+            title = await fetch_artwork_title(external_id)
+        except ArticUnavailableError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=str(exc),
+            )
         if title is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -85,12 +91,13 @@ def get_project(project_id: int, db: Session = Depends(get_db)):
 def update_project(project_id: int, body: ProjectUpdate, db: Session = Depends(get_db)):
     project = _get_project_or_404(project_id, db)
 
-    if body.name is not None:
-        project.name = body.name
-    if body.description is not None:
-        project.description = body.description
-    if body.start_date is not None:
-        project.start_date = body.start_date
+    fields = body.model_dump(exclude_unset=True)
+    if "name" in fields and fields["name"] is not None:
+        project.name = fields["name"]
+    if "description" in fields:
+        project.description = fields["description"]
+    if "start_date" in fields:
+        project.start_date = fields["start_date"]
 
     db.commit()
     db.refresh(project)

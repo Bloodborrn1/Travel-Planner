@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import ProjectPlace, TravelProject
 from app.schemas import PlaceCreate, PlaceResponse, PlaceUpdate
-from app.services.artic_api import fetch_artwork_title
+from app.services.artic_api import ArticUnavailableError, fetch_artwork_title
 
 router = APIRouter()
 
@@ -65,15 +65,22 @@ async def add_place(project_id: int, body: PlaceCreate, db: Session = Depends(ge
             detail="This place is already in the project",
         )
 
-    title = await fetch_artwork_title(body.external_id)
+    try:
+        title = await fetch_artwork_title(body.external_id)
+    except ArticUnavailableError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        )
     if title is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Artwork with id {body.external_id} not found in Art Institute of Chicago API",
         )
 
-    place = ProjectPlace(project_id=project_id, external_id=body.external_id, title=title)
-    db.add(place)
+    place = ProjectPlace(external_id=body.external_id, title=title)
+    project.places.append(place)  # keeps project.places in sync for the check below
+    _sync_project_completion(project)
     db.commit()
     db.refresh(place)
     return place
@@ -105,10 +112,11 @@ def update_place(
     project = _get_project_or_404(project_id, db)
     place = _get_place_or_404(project_id, place_id, db)
 
-    if body.notes is not None:
-        place.notes = body.notes
-    if body.is_visited is not None:
-        place.is_visited = body.is_visited
+    fields = body.model_dump(exclude_unset=True)
+    if "notes" in fields:
+        place.notes = fields["notes"]
+    if "is_visited" in fields:
+        place.is_visited = fields["is_visited"]
 
     _sync_project_completion(project)
     db.commit()

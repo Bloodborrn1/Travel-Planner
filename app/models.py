@@ -1,5 +1,13 @@
-from datetime import date
-from sqlalchemy import Boolean, Column, Date, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    Boolean,
+    Column,
+    Date,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import relationship
 
 from app.database import Base
@@ -19,6 +27,9 @@ class TravelProject(Base):
 
 class ProjectPlace(Base):
     __tablename__ = "project_places"
+    __table_args__ = (
+        UniqueConstraint("project_id", "external_id", name="uq_project_external_place"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
     project_id = Column(Integer, ForeignKey("travel_projects.id"), nullable=False)
