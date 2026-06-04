@@ -125,6 +125,19 @@ curl "http://localhost:8000/projects?limit=10&offset=0"
 
 ---
 
+## Running Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite (`tests/`) stubs the Art Institute API, so it runs fully offline and
+covers project/place CRUD, validation rules, the 1–10 places limit, duplicate
+prevention, and the completion lifecycle.
+
+---
+
 ## Postman Collection
 
 Import [`Travel_Planner.postman_collection.json`](Travel_Planner.postman_collection.json) into Postman for a ready-made set of requests covering all endpoints.
